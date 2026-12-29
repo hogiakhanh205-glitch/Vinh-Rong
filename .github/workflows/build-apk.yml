@@ -1,0 +1,47 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  GODOT: "4.7.2"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Cài Godot và export template
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/${GODOT}-stable
+          curl -fsSLo /tmp/godot.zip $base/Godot_v${GODOT}-stable_linux.x86_64.zip
+          curl -fsSLo /tmp/templates.tpz $base/Godot_v${GODOT}-stable_export_templates.tpz
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          mv /tmp/godot/Godot_v* /tmp/godot/godot
+          dir=$HOME/.local/share/godot/export_templates/${GODOT}.stable
+          mkdir -p $dir && unzip -q -j /tmp/templates.tpz -d $dir
+          mkdir -p $HOME/.config/godot
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_HOME" "$ANDROID_HOME" > $HOME/.config/godot/editor_settings-${GODOT%.*}.tres
+      - name: Xuất APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.KEYSTORE_USER }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          test -f project.godot || { echo "Thiếu project.godot"; exit 1; }
+          test -n "$KEYSTORE_BASE64" || { echo "Thiếu secret KEYSTORE_BASE64"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > /tmp/release.keystore
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/tmp/release.keystore
+          mkdir -p /tmp/out
+          /tmp/godot/godot --headless --path . --import
+          /tmp/godot/godot --headless --path . --export-release "Android" /tmp/out/VinhRong.apk
+          test -s /tmp/out/VinhRong.apk
+      - name: Đăng lên Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "build-${GITHUB_RUN_NUMBER}" /tmp/out/VinhRong.apk --title "Bản build ${GITHUB_RUN_NUMBER}" --target "$GITHUB_SHA"
