@@ -1,0 +1,6 @@
+.godot/
+*.apk
+*.idsig
+*.keystore
+*.jks
+.godot/export_credentials.cfg

@@ -1,0 +1,71 @@
+config_version=5
+
+[application]
+config/name="Vịnh Rồng"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icons/icon.png"
+config/quit_on_go_back=false
+boot_splash/bg_color=Color(0.04, 0.05, 0.12, 1)
+
+[display]
+window/size/viewport_width=720
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[input_devices]
+pointing/emulate_mouse_from_touch=true
+
+[importer_defaults]
+texture={
+"compress/mode": 0,
+"mipmaps/generate": true,
+"detect_3d/compress_to": 0
+}
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=0
+limits/opengl/max_lights_per_object=2
+
+[shader_globals]
+hemi_sky={
+"type": "vec3",
+"value": Vector3(0.6, 0.5, 0.7)
+}
+hemi_ground={
+"type": "vec3",
+"value": Vector3(0.25, 0.18, 0.15)
+}
+window_glow={
+"type": "float",
+"value": 0.3
+}
+sign_glow={
+"type": "float",
+"value": 0.8
+}
+sun_color={
+"type": "vec3",
+"value": Vector3(1, 0.9, 0.8)
+}
+fog_color={
+"type": "vec3",
+"value": Vector3(0.8, 0.6, 0.5)
+}
+fog_near={
+"type": "float",
+"value": 110.0
+}
+fog_far={
+"type": "float",
+"value": 560.0
+}
+shadow_pass={
+"type": "bool",
+"value": true
+}
