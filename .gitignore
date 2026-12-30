@@ -4,3 +4,4 @@
 *.keystore
 *.jks
 .godot/export_credentials.cfg
+!apk/VinhRong.apk
