@@ -21,6 +21,8 @@ var sky_mat: ShaderMaterial
 var water_mat: ShaderMaterial
 var lamp_mat: ShaderMaterial
 var lamps: MultiMeshInstance3D
+var rain: MultiMeshInstance3D
+var raining := false
 
 func _ready() -> void:
 	var w: Dictionary = Data.info.world
@@ -44,6 +46,7 @@ func _ready() -> void:
 	_build_city()
 	_build_lamps(w.lamps)
 	_build_sky()
+	_build_rain()
 	set_time(time)
 
 func _build_city() -> void:
@@ -115,6 +118,32 @@ func _build_sky() -> void:
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
 
+func _build_rain() -> void:
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.018, 0.85)
+	quad.material = Data.shader_mat("rain")
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = quad
+	mm.instance_count = 900
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for i in mm.instance_count:
+		mm.set_instance_transform(i, Transform3D())
+		mm.set_instance_custom_data(i, Color(rng.randf_range(-22, 22), rng.randf_range(0, 26), rng.randf_range(-22, 22)))
+	rain = MultiMeshInstance3D.new()
+	rain.multimesh = mm
+	rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rain.custom_aabb = AABB(Vector3(-30, -10, -30), Vector3(60, 50, 60))
+	rain.visible = false
+	add_child(rain)
+
+func set_rain(on: bool) -> void:
+	raining = on
+	rain.visible = on
+	set_time(time)
+
 func set_time(t: float) -> void:
 	time = fposmod(t, 24.0)
 	var a: Dictionary = keys[0]
@@ -134,19 +163,28 @@ func set_time(t: float) -> void:
 	var top: Color = col.call("top")
 	var hor: Color = col.call("hor")
 	var sc: Color = col.call("sun")
+	var fog: Color = col.call("fog")
+	var sun_i: float = num.call("sunI")
+	if raining:
+		fog = fog.lerp(Color("#1a2036"), 0.55)
+		top = top.lerp(Color("#1a2036"), 0.6)
+		hor = hor.lerp(Color("#39415e"), 0.6)
+		sun_i *= 0.55
+	RenderingServer.global_shader_parameter_set("fog_near", 40.0 if raining else 110.0)
+	RenderingServer.global_shader_parameter_set("fog_far", 300.0 if raining else 560.0)
 	sky_mat.set_shader_parameter("top", Data.v3(top))
 	sky_mat.set_shader_parameter("hor", Data.v3(hor))
 	sky_mat.set_shader_parameter("sun_col", Data.v3(sc))
 	sky_mat.set_shader_parameter("sun_dir", dir)
 	sky_mat.set_shader_parameter("night", night)
-	RenderingServer.global_shader_parameter_set("sun_color", Data.v3(sc) * float(num.call("sunI")))
+	RenderingServer.global_shader_parameter_set("sun_color", Data.v3(sc) * sun_i)
 	sun.look_at_from_position(dir * 50.0, Vector3.ZERO, Vector3.UP)
 	var hemi: float = num.call("hemiI")
 	RenderingServer.global_shader_parameter_set("hemi_sky", Data.v3(col.call("hs")) * hemi)
 	RenderingServer.global_shader_parameter_set("hemi_ground", Data.v3(col.call("hg")) * hemi)
 	RenderingServer.global_shader_parameter_set("window_glow", (0.04 + night * 0.95) * 0.6)
 	RenderingServer.global_shader_parameter_set("sign_glow", 0.62 + night * 0.38)
-	RenderingServer.global_shader_parameter_set("fog_color", Data.v3(col.call("fog")))
+	RenderingServer.global_shader_parameter_set("fog_color", Data.v3(fog))
 	var strength := clampf((night - 0.15) * 1.3, 0.0, 1.0)
 	lamps.visible = strength > 0.02
 	lamp_mat.set_shader_parameter("strength", strength)
