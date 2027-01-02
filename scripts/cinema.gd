@@ -15,6 +15,7 @@ var full := ""
 var open_k := 0.0
 var card_t := 0.0
 var voice_id := ""
+var stage: Director
 
 var root: Control
 var top_bar: ColorRect
@@ -30,6 +31,7 @@ var card_name: Label
 func _init(game: Game) -> void:
 	g = game
 	layer = 5
+	stage = Director.new(game)
 
 func build(hud: Hud) -> void:
 	root = Control.new()
@@ -84,6 +86,7 @@ func _hush() -> void:
 		DisplayServer.tts_stop()
 
 func play(list: Array) -> void:
+	g.moves.cancel()
 	shots = list
 	i = -1
 	active = true
@@ -92,6 +95,9 @@ func play(list: Array) -> void:
 	g.hud.release_all()
 	card.hide()
 	card_t = 0.0
+	g.ability_on = false
+	g.slow_t = 0.0
+	stage.start(shots)
 	_next()
 
 func _next() -> void:
@@ -120,6 +126,7 @@ func _next() -> void:
 		if voice_id != "" and g.voice and g.sound.on:
 			DisplayServer.tts_speak(full.replace("...", ", "), voice_id, 70, w[1], 1.08)
 	dur = shot.get("dur", maxf(3.2, 1.7 + full.length() * 0.058))
+	stage.cue(shot, dur)
 	_frame()
 
 func _apply(s: Dictionary) -> void:
@@ -128,20 +135,30 @@ func _apply(s: Dictionary) -> void:
 	if s.has("run"):
 		s.run.call()
 
-func _frame() -> void:
-	if not shot.has("from"):
-		return
+func _frame(dt := 0.0) -> void:
 	var k := smoothstep(0.0, 1.0, t / float(shot.get("move", dur)))
-	var a: Vector3 = shot.from
-	var b: Vector3 = shot.get("to", a)
-	var la: Vector3 = shot.look
-	var lb: Vector3 = shot.get("look_to", la)
-	var h: float = shot.get("hand", 0.025)
-	var n := Time.get_ticks_msec() * 0.001
-	var at := a.lerp(b, k) + Vector3(sin(n * 1.3) * h, sin(n * 1.9) * h * 0.7, cos(n * 1.1) * h)
-	var tgt := la.lerp(lb, k)
-	g.cam.look_at_from_position(at, tgt, Vector3.UP)
+	var at: Vector3
+	var tgt: Vector3
 	var fov: float = shot.get("fov", 48.0)
+	var h: float = shot.get("hand", 0.025)
+	var auto: Array = stage.frame(shot, k, dt)
+	if not auto.is_empty():
+		at = auto[0]
+		tgt = auto[1]
+		fov = shot.get("fov", auto[2])
+		h = shot.get("hand", 0.012)
+	elif shot.has("from"):
+		var a: Vector3 = shot.from
+		var la: Vector3 = shot.look
+		at = a.lerp(shot.get("to", a), k)
+		# "hold": đứng yên nhìn một lúc rồi mới lia sang look_to
+		var lk := smoothstep(float(shot.hold), 1.0, t / dur) if shot.has("hold") else k
+		tgt = la.lerp(shot.get("look_to", la), lk)
+	else:
+		return
+	var n := Time.get_ticks_msec() * 0.001
+	at += Vector3(sin(n * 1.3) * h, sin(n * 1.9) * h * 0.7, cos(n * 1.1) * h)
+	g.cam.look_at_from_position(at, tgt, Vector3.UP)
 	var size := root.size
 	if size.x < size.y:
 		fov = minf(80.0, fov * (1.0 + (1.0 - size.x / size.y) * 0.6))
@@ -170,7 +187,8 @@ func tick(dt: float) -> void:
 	t += dt
 	if full != "":
 		text_label.visible_characters = mini(full.length(), int(t * 46.0))
-	_frame()
+	stage.tick(dt)
+	_frame(dt)
 	var talking := voice_id != "" and DisplayServer.tts_is_speaking()
 	if t >= dur and (not talking or t > dur + 6.0):
 		_next()
@@ -188,11 +206,13 @@ func skip() -> void:
 		return
 	for k in range(i + 1, shots.size()):
 		_apply(shots[k])
+		stage.cue(shots[k])
 	i = shots.size()
 	end()
 
 func end() -> void:
 	active = false
+	stage.finish()
 	_show(false)
 	card.hide()
 	card_t = 0.0

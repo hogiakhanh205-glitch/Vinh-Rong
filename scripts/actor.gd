@@ -133,5 +133,5 @@ func sync(dt: float) -> void:
 	if dead:
 		down = minf(1.0, dead_t * 3.2)
 	elif down_t > 0.0:
-		down = (1.7 - down_t) / 0.3 if down_t > 1.4 else minf(1.0, down_t * 2.0)
+		down = clampf((1.7 - down_t) / 0.3, 0.0, 1.0) if down_t > 1.4 else minf(1.0, down_t * 2.0)
 	animate(dt, 0.0 if down > 0.0 else speed, sit, down, punch_t, down == 0.0 and aim_t > 0.0 and weapon != "fists", weapon != "fists" and weapon != "pistol", wave)

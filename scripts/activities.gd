@@ -5,6 +5,8 @@ extends Node3D
 const GUN := Vector2(39.8, 0)
 const FOOD := Vector2(-62, 17)
 const RACE := Vector2(155, 190)
+# hai chiếc ghế nhựa đỏ bên quầy hủ tiếu: [chỗ ngồi, hướng quay vào bàn]
+const STOOLS := [[Vector2(-64.8, 15.6), -PI / 2], [Vector2(-59.2, 15.6), PI / 2]]
 const PARKED := [
 	["scooter", -128.5, 146.6, PI / 2, "#e0232f"], ["sport", 70.0, 101.6, PI / 2, "#7c3aed"], ["scooter", -55.0, 27.0, -PI / 2, "#1565c0"],
 	["sedan", -116.0, -49.0, PI / 2, ""], ["sport", 39.8, 12.0, 0.0, "#00b5d8"], ["scooter", -164.0, 14.0, 0.0, "#f4a300"], ["van", 180.0, 99.0, PI / 2, ""]
@@ -20,6 +22,7 @@ var park_t := 0.0
 var t := 0.0
 var parked: Array = []
 var lamps: Array = []
+var leaving: Array = []     # khách đã xuống xe: trả tiền, vẫy chào rồi đi
 
 func _init(game: Game) -> void:
 	g = game
@@ -80,6 +83,12 @@ func eat() -> void:
 	if p.hp >= p.max_hp:
 		g.hud.toast("Cô Sáu: \"No rồi thì để bụng tối ăn con.\"")
 		return
+	var seat: Array = STOOLS[0] if p.p.x < FOOD.x else STOOLS[1]
+	g.moves.eat(seat[0], seat[1], _served)
+
+# ăn xong mới tính tiền và hồi máu
+func _served() -> void:
+	var p := g.hero
 	if g.money < 50000:
 		g.hud.toast("Cô Sáu: \"Ghi sổ thôi, lần này cô đãi.\"")
 		p.hp = p.max_hp
@@ -93,7 +102,7 @@ func eat() -> void:
 func prompt() -> Array:
 	var p := g.hero
 	var pos := g.player_pos()
-	if p.dead:
+	if p.dead or g.moves.busy():
 		return []
 	if not g.story.running():
 		var m := g.next_mission()
@@ -185,13 +194,15 @@ func _xeom(dt: float) -> void:
 			var dest: Array = far.pick_random()
 			var to := Vector2(dest[1], dest[2])
 			var dist := to.distance_to(j.p)
-			j.rig.reparent(v.lean, false)
-			j.rig.position = Vector3(0, 0.04, -0.66)
-			j.rig.rotation = Vector3.ZERO
-			j.rig.animate(0.0, 0.0, true)
-			j.merge({"stage": "ride", "p": to, "name": dest[0], "bike": v, "time": dist / 9.0 + 14.0, "pay": roundi(dist * 3.0) * 1000, "hp": v.hp}, true)
+			var right := Vector2(-cos(v.heading), sin(v.heading))
+			var s := 1.0 if (j.p - v.pos()).dot(right) > 0.0 else -1.0
+			j.merge({"stage": "walk", "from": j.p, "p": to, "name": dest[0], "bike": v, "side": s, "t": 0.0, "time": dist / 9.0 + 14.0, "pay": roundi(dist * 3.0) * 1000, "hp": v.hp}, true)
+			j.at = j.from
 			g.sound.sfx("pickup")
 			g.hud.toast("\"Chở tui tới %s nha!\"" % dest[0])
+		return
+	if j.stage == "walk" or j.stage == "climb":
+		_board(j, v, dt, free and on_bike and v == j.bike)
 		return
 	j.time -= dt
 	if not free or v != j.bike or not on_bike or j.time <= 0.0:
@@ -199,13 +210,116 @@ func _xeom(dt: float) -> void:
 		cancel()
 		return
 	g.hud.timer("XE ÔM → %s · %ds" % [j.name.to_upper(), ceili(j.time)])
-	if v.pos().distance_to(j.p) < 9.0 and absf(v.speed) < 7.0:
+	if v.pos().distance_to(j.p) < 9.0 and absf(v.speed) < 3.5:
 		var tip: int = roundi(j.pay * 0.3 / 1000.0) * 1000 if v.hp >= j.hp - 1.0 else 0
 		g.add_money(j.pay + tip)
 		g.sound.sfx("money")
 		g.hud.toast("+%s%s" % [U.money(j.pay + tip), " (có tiền boa chạy êm)" if tip > 0 else ""])
-		cancel()
+		_alight(j, v)
+		job = null
+		g.hud.timer("")
 		wait = 5.0
+
+# chỗ đứng cạnh yên sau và chỗ ngồi sau lưng tài xế
+func _beside(v: Vehicle, s: float) -> Vector2:
+	return v.pos() + Vector2(-cos(v.heading), sin(v.heading)) * s * 0.62 - Vector2(sin(v.heading), cos(v.heading)) * 0.66
+
+func _stand(rig: Human, at: Vector2, face: float) -> void:
+	rig.position = Vector3(at.x, g.world.ground_y(at.x, at.y), at.y)
+	rig.rotation.y = face
+
+## Khách đi bộ tới cạnh xe rồi vắt chân leo lên yên sau.
+func _board(j: Dictionary, v: Vehicle, dt: float, ok: bool) -> void:
+	var rig: Human = j.rig
+	# chạy mất thì khách đứng lại chờ tiếp
+	if not ok or (j.stage == "walk" and (absf(v.speed) > 3.0 or v.pos().distance_to(j.at) > 7.0)):
+		if not ok:
+			cancel()
+			return
+		rig.reset_pose()
+		j.stage = "pickup"
+		j.p = j.at
+		return
+	var s: float = j.side
+	var side := _beside(v, s)
+	j.t += dt
+	if j.stage == "walk":
+		var d: Vector2 = side - j.at
+		var step := 2.6 * dt
+		if d.length() > step and j.t < 4.0:
+			j.at += d.normalized() * step
+			_stand(rig, j.at, atan2(d.x, d.y))
+			rig.animate(dt, 2.6)
+		else:
+			j.stage = "climb"
+			j.t = 0.0
+			rig.act("mount")
+		return
+	var u := smoothstep(0.0, 1.0, j.t / 0.5)
+	var seat := v.lean.to_global(Vector3(0, 0.04, -0.66))
+	rig.position = Vector3(side.x, g.world.ground_y(side.x, side.y), side.y).lerp(seat, u)
+	rig.rotation.y = v.heading
+	rig.animate(dt, 0.0, u > 0.7)
+	# đã leo được nửa chừng mà tài xế rồ ga thì coi như ngồi yên luôn
+	if j.t >= 0.5 or absf(v.speed) > 3.0:
+		rig.reset_pose()
+		rig.reparent(v.lean, false)
+		rig.position = Vector3(0, 0.04, -0.66)
+		rig.rotation = Vector3.ZERO
+		rig.animate(0.0, 0.0, true)
+		j.stage = "ride"
+
+## Tới nơi: khách leo xuống, đưa tiền, vẫy chào rồi đi bộ đi.
+func _alight(j: Dictionary, v: Vehicle) -> void:
+	var rig: Human = j.rig
+	var seat := rig.global_position
+	rig.reparent(self, false)
+	rig.position = seat
+	rig.reset_pose()
+	rig.act("mount")
+	var s: float = j.side
+	leaving.append({"rig": rig, "t": 0.0, "seat": seat, "to": _beside(v, s * 1.35), "heading": v.heading})
+
+func _depart(dt: float) -> void:
+	for i in range(leaving.size() - 1, -1, -1):
+		var l: Dictionary = leaving[i]
+		var rig: Human = l.rig
+		var was: float = l.t
+		l.t += dt
+		var to: Vector2 = l.to
+		var ground := Vector3(to.x, g.world.ground_y(to.x, to.y), to.y)
+		var hero := g.player_pos()
+		var look := atan2(hero.x - to.x, hero.y - to.y)
+		if l.t < 0.5:
+			rig.position = (l.seat as Vector3).lerp(ground, smoothstep(0.0, 1.0, l.t / 0.5))
+			rig.rotation.y = lerp_angle(l.heading, look, l.t / 0.5)
+			rig.animate(dt, 0.0)
+		elif l.t < 1.7:
+			if was < 0.5:
+				rig.hold("money", "R")
+				rig.act("pay")
+			rig.position = ground
+			rig.rotation.y = look
+			rig.animate(dt, 0.0)
+		elif l.t < 2.8:
+			if was < 1.7:
+				rig.hold("", "R")
+				rig.act("wave")
+			rig.animate(dt, 0.0)
+		elif l.t < 6.5:
+			if was < 2.8:
+				rig.act("")
+			# quay lưng đi khỏi xe
+			var away := (to - hero).normalized()
+			if away == Vector2.ZERO:
+				away = Vector2(1, 0)
+			to = g.world.push_out(to + away * 1.5 * dt, 0.35, 0.6)[0]
+			l.to = to
+			_stand(rig, to, atan2(away.x, away.y))
+			rig.animate(dt, 1.5)
+		else:
+			rig.queue_free()
+			leaving.remove_at(i)
 
 func tick(dt: float, rdt: float) -> void:
 	var v := g.hero.vehicle
@@ -214,7 +328,7 @@ func tick(dt: float, rdt: float) -> void:
 	for i in lamps.size():
 		var l: Dictionary = lamps[i]
 		var node: Node3D = l.node
-		node.visible = not g.lanterns[i]
+		node.visible = not g.lanterns[i] and not g.cinema.active
 		if not node.visible:
 			continue
 		node.rotation.y += rdt * 1.5
@@ -247,3 +361,4 @@ func tick(dt: float, rdt: float) -> void:
 		v.landed = 0.0
 	_spray(rdt)
 	_xeom(dt)
+	_depart(dt)

@@ -401,6 +401,9 @@ func tick(dt: float, rdt: float) -> void:
 			node.queue_free()
 			pickups.remove_at(i)
 			continue
+		node.visible = not g.cinema.active
+		if g.cinema.active:
+			continue
 		if g.state == "play" and p.distance_to(k.p) < (2.8 if v != null else 1.3):
 			match k.kind:
 				"money":

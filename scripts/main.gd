@@ -21,6 +21,7 @@ var security: Security
 var cinema: Cinema
 var story: Story
 var acts: Acts
+var moves: Moves
 var sound: Sound
 var hud: Hud
 var cam: Camera3D
@@ -107,6 +108,7 @@ func _ready() -> void:
 	story = Story.new(self)
 	acts = Acts.new(self)
 	add_child(acts)
+	moves = Moves.new(self)
 	hud = Hud.new()
 	hud.g = self
 	add_child(hud)
@@ -232,26 +234,33 @@ func on_vehicle_dead(v: Vehicle) -> void:
 # ---------- lên xuống xe ----------
 func _eject(v: Vehicle, dying := false) -> void:
 	var side := Vector2(cos(v.heading), -sin(v.heading))
-	var at: Vector2 = v.pos() + side * (v.spec.w / 2.0 + 0.9)
+	var a := spawn_driver(v, v.pos() + side * (v.spec.w / 2.0 + 0.9), dying)
+	if a.team == "civ":
+		a.knock(side, 4.0)
+
+## Đưa người đang lái ra khỏi xe thành một người thật ở chỗ `at`.
+func spawn_driver(v: Vehicle, at: Vector2, dying := false) -> Actor:
+	var look: String = v.rider.kind if v.rider != null else ""
 	v.drop_rider()
+	var a: Actor
 	if v.type == "sec":
-		var a := Security.spawn_foe(self, at, {"look": "sec", "weapon": "pistol", "alert": true, "sight": 60.0, "hp": 60.0, "dmg": 5.0})
+		a = Security.spawn_foe(self, at, {"look": "sec", "weapon": "pistol", "alert": true, "sight": 60.0, "hp": 60.0, "dmg": 5.0})
 		a.team = "sec"
 		a.ai.officer = true
 		security.units.append(a)
 		if not dying:
 			security.crime(45)
 	else:
-		var a := Actor.make(self, Crowd.civ_look(), at, 0.0, "civ", 30.0)
+		a = Actor.make(self, look if look != "" else Crowd.civ_look(), at, 0.0, "civ", 30.0)
 		a.flee_t = 999.0
 		a.from = v.pos()
 		a.walk = {"c": [at, at, at, at], "k": 0, "dir": 1, "sp": 1.0}
-		a.knock(side, 4.0)
 		crowd.list.append(a)
 		if not dying and not story.running():
 			security.crime(14)
 	v.driver = ""
 	v.ai = ""
+	return a
 
 func enter_vehicle(v: Vehicle, instant := false) -> void:
 	var p := hero
@@ -344,7 +353,7 @@ func _find_near() -> Vehicle:
 
 func use() -> void:
 	var p := hero
-	if downed != null or p.dead or switching != null or p.locked:
+	if downed != null or p.dead or switching != null or p.locked or moves.busy():
 		return
 	if racing:
 		hud.toast("Đang đua, chưa xuống xe được")
@@ -353,9 +362,9 @@ func use() -> void:
 	if not pr.is_empty() and (pr[1] as Callable).is_valid():
 		pr[1].call()
 	elif p.vehicle != null:
-		exit_vehicle()
+		moves.leave()
 	else:
-		enter_vehicle(_find_near())
+		moves.enter(_find_near())
 
 # ---------- hành động ----------
 func on_action(name: String) -> void:
@@ -409,6 +418,7 @@ func next_weapon() -> void:
 func set_char(key: String) -> void:
 	if key == cur:
 		return
+	moves.cancel()
 	if hero.vehicle != null:
 		exit_vehicle(true)
 	var old := hero
@@ -452,6 +462,7 @@ func switch_char() -> void:
 			hud.toast("Dừng xe rồi mới đổi vai")
 			return
 		exit_vehicle(true)
+	moves.cancel()
 	acts.cancel()
 	ability_on = false
 	switching = {"t": 0.0, "next": "linh" if cur == "khai" else "khai", "done": false, "from": cam.position, "a": hero.p}
@@ -462,6 +473,7 @@ func player_down(kind: String) -> void:
 	if downed != null or state == "title":
 		return
 	downed = {"kind": kind, "t": 0.0, "done": false}
+	moves.cancel()
 	ability_on = false
 	slow_t = 0.0
 	air = null
@@ -492,6 +504,7 @@ func place_hero(at: Vector2, h: float) -> void:
 	cam_snap = true
 
 func respawn(arrest: bool) -> void:
+	moves.cancel()
 	revive()
 	security.reset()
 	exit_vehicle(true)
@@ -502,6 +515,7 @@ func respawn(arrest: bool) -> void:
 
 # ---------- nhiệm vụ ----------
 func start_mission(def: Dictionary, retry := false) -> void:
+	moves.cancel()
 	if cinema.active:
 		cinema.end()
 	hud.close_all()
@@ -514,6 +528,7 @@ func start_mission(def: Dictionary, retry := false) -> void:
 func quit_mission() -> void:
 	if not story.running():
 		return
+	moves.cancel()
 	if cinema.active:
 		cinema.end()
 	story.abort()
@@ -570,6 +585,7 @@ func _title_scene() -> void:
 	hud.show_title()
 
 func to_title() -> void:
+	moves.cancel()
 	if cinema.active:
 		cinema.end()
 	story.abort()
@@ -589,6 +605,7 @@ func to_title() -> void:
 	_title_scene()
 
 func _enter_play() -> void:
+	moves.cancel()
 	hud.title.hide()
 	hud.close_all()
 	revive()
@@ -816,6 +833,11 @@ func _control(dt: float, rdt: float) -> void:
 		look_t = 0.0
 	else:
 		look_t += rdt
+	# đang diễn lên/xuống xe, ngồi ăn thì nhân vật tự làm
+	if moves.busy():
+		target = null
+		moves.tick(dt, move)
+		return
 	var blocked := p.dead or hud.blocking() or switching != null
 	var fire := hud.held.has("fire") or Input.is_physical_key_pressed(KEY_J)
 	var v := p.vehicle
@@ -1013,7 +1035,7 @@ func _process(delta: float) -> void:
 	acts.tick(dt, rdt)
 	if not cinema.active:
 		_camera(rdt)
-	near_car = _find_near()
+	near_car = null if moves.busy() else _find_near()
 
 	if not story.running() and not cine:
 		time_acc += rdt

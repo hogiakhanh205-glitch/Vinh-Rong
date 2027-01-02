@@ -146,6 +146,10 @@ func _fireworks(dt: float) -> void:
 		return
 	_fw_t = 0.32
 	var at := Vector3(randf_range(-38, 38), randf_range(108, 140), -124 + randf_range(-22, 22))
+	var d := at - g.cam.position
+	if d.length() < 34.0:
+		at = g.cam.position + (d.normalized() if d.length() > 0.1 else Vector3.UP) * 34.0
+		at.y = maxf(at.y, 110.0)
 	var col: Color = U.pick([Color("#ff3b4e"), Color("#ffc145"), Color("#2ee6c5"), Color("#b388ff"), Color("#ff6ad5")])
 	for i in 22:
 		var u := randf_range(-1, 1)
@@ -225,9 +229,19 @@ func cam_at(a: Actor, ang: float, dist: float, height: float) -> Vector3:
 func head(a: Actor) -> Vector3:
 	return Vector3(a.p.x, a.y + 1.66 * a.size, a.p.y)
 
-## Cảnh cận một nhân vật đang nói.
+## Cảnh một nhân vật đang nói (hoặc nghe bộ đàm): máy quay tự đứng theo người đó.
+## extra có thể thêm "cam" (med/close/low/full/two), "b" (người đối diện), "do" (diễn xuất).
 func say(a: Actor, who: String, text: String, side := 0.45, extra := {}) -> Dictionary:
-	var h: float = extra.get("h", 1.85)
-	var shot := {"from": cam_at(a, side, 2.5, h), "to": cam_at(a, side * 0.55, 2.05, h - 0.05), "look": head(a), "who": who, "text": text, "fov": 40.0}
+	var shot := {"who": who, "text": text, "cam": "med", "a": a, "side": side}
+	var todo := []
+	if text.begins_with("(Bộ đàm)"):
+		shot["listen"] = a
+		todo.append([0.0, a, "radio"])
+	else:
+		shot["talk"] = a
+	todo.append_array(extra.get("do", []))
 	shot.merge(extra, true)
+	shot["do"] = todo
+	if extra.has("from"):
+		shot.erase("cam")
 	return shot

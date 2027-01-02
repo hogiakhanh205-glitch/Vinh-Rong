@@ -25,6 +25,7 @@ var throttle := 0.0
 var brake := 0.0
 var steer := 0.0
 var hand := false
+var color := ""
 var driver := ""       # "" | player | npc
 var ai := ""           # "" | rail | stun | parked | pursuit
 var keep := false
@@ -65,6 +66,7 @@ static func make(game: Game, kind: String, px: float, pz: float, h: float, color
 	v.world = game.world
 	v.type = kind
 	v.spec = d.spec
+	v.color = d.color
 	v.hp = d.spec.hp
 	v.x = px
 	v.z = pz

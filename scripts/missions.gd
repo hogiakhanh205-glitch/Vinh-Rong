@@ -31,8 +31,14 @@ func m1() -> void:
 		{"time": 17.7, "from": V(120, 80, 345), "to": V(52, 52, 268), "look": V(0, 18, 40), "look_to": V(0, 34, -70), "who": "DẪN CHUYỆN", "text": "Vịnh Rồng. Thành phố cảng mà đèn không bao giờ tắt.", "dur": 6.0, "title": ["MỘT CÂU CHUYỆN Ở", "Vịnh Rồng"], "fov": 55.0},
 		{"from": V(78, 34, -18), "to": V(50, 78, -52), "look": V(0, 60, -124), "look_to": V(0, 96, -124), "who": "DẪN CHUYỆN", "text": "Năm năm qua, tập đoàn Hắc Long mua gần hết nơi này: bến cảng, đội an ninh, cả những người lẽ ra phải ngăn họ lại.", "fade": true},
 		{"time": 18.1, "from": V(-92, 20, 180), "to": V(-108, 11, 166), "look": V(-132, 4, 120), "who": "DẪN CHUYỆN", "text": "Chỉ còn một xóm nghèo ven vịnh là chưa chịu bán. Xóm Chài.", "fade": true},
-		{"from": V(-153, 2.6, 10), "to": V(-158, 2, 7), "look": V(-163.8, 1.4, 4), "who": "KHẢI", "text": "Năm năm. Mùi biển vẫn y như cũ.", "fade": true},
-		s.say(k, "KHẢI", "Tùng hứa lo cho má. Để coi nó giữ lời được tới đâu.", 0.4),
+		# Khải xách túi đi bộ về, đứng lại hít mùi biển
+		{"from": V(-158.4, 1.85, 6.6), "to": V(-160.2, 1.65, 5.7), "look": V(-165.2, 1.25, 4.0), "look_to": V(-163.8, 1.4, 4.0), "who": "KHẢI", "text": "Năm năm. Mùi biển vẫn y như cũ.", "fade": true, "dur": 5.0, "talk": k, "do": [
+			[0.0, k, "put", Vector2(-166.9, 4.0), PI / 2],
+			[0.0, k, "prop", "L", "bag"],
+			[0.0, k, "walk", Vector2(-163.8, 4.0), 1.15, PI / 2],
+			[2.9, k, "act", "breathe", 1.9]]},
+		s.say(k, "KHẢI", "Tùng hứa lo cho má. Để coi nó giữ lời được tới đâu.", 0.4, {"cam": "close", "do": [
+			[1.7, k, "act", "fist", 1.8]]}),
 	])
 	title(1, "Ngày Trở Về")
 	await until(func(): return g.hero.vehicle != null, "Đến chiếc xe máy đỏ rồi bấm LÊN XE", bike)
@@ -44,12 +50,32 @@ func m1() -> void:
 	s.place(k, -66.2, 17, PI)
 	var sau := s.actor("sau", -65.8, 13.6, 0)
 	await cine([
-		{"time": 18.6, "from": V(-50, 5, 30), "to": V(-57, 2.9, 21), "look": V(-62, 1.7, 13), "who": "CÔ SÁU", "text": "Trời đất ơi, thằng Cáo! Ốm nhách vậy con. Ngồi xuống, cô múc tô hủ tiếu.", "fade": true},
-		s.say(k, "KHẢI", "Má con sao rồi cô?", 0.55),
-		s.say(sau, "CÔ SÁU", "Má mày còn cứng đầu lắm. Nhưng Hắc Long gửi giấy cưỡng chế Xóm Chài rồi. Tụi nó tới ngay trong tuần này.", -0.4),
-		s.say(k, "KHẢI", "Còn Tùng?", -0.6),
-		s.say(sau, "CÔ SÁU", "Tùng Bạc giờ mặc vest, đi xe hơi, ngồi bên phải ông Lã Quyền. Đừng tin nó nữa con.", 0.3),
-		{"from": V(-66, 2.2, 22), "to": V(-70, 9, 36), "look": V(-62, 2.4, 13), "who": "KHẢI", "text": "Con đâu có tin. Con tới đòi."},
+		# Cô Sáu mừng rỡ chạy ra ôm
+		{"time": 18.6, "from": V(-61.4, 2.5, 19.9), "to": V(-63.2, 2.0, 18.4), "look": V(-66.0, 1.3, 15.2), "look_to": V(-66.1, 1.4, 16.5), "who": "CÔ SÁU", "text": "Trời đất ơi, thằng Cáo! Ốm nhách vậy con. Ngồi xuống, cô múc tô hủ tiếu.", "fade": true, "dur": 6.6, "talk": sau, "do": [
+			[0.0, sau, "act", "surprise", 1.1],
+			[0.9, sau, "walk", Vector2(-66.15, 16.52), 1.7, k],
+			[2.7, sau, "hug", k, 2.3],
+			[5.2, sau, "step", Vector2(-66.1, 16.35), 0.8],
+			[5.3, sau, "act", "reach", 1.3, k]]},
+		s.say(k, "KHẢI", "Má con sao rồi cô?", 0.55, {"b": sau, "do": [
+			[0.0, sau, "step", Vector2(-66.05, 15.95), 0.8]]}),
+		s.say(sau, "CÔ SÁU", "Má mày còn cứng đầu lắm. Nhưng Hắc Long gửi giấy cưỡng chế Xóm Chài rồi. Tụi nó tới ngay trong tuần này.", -0.4, {"b": k, "do": [
+			[0.1, sau, "nod", "shake"],
+			[1.9, sau, "prop", "R", "paper"],
+			[1.9, sau, "act", "show", 2.2],
+			[4.3, sau, "hand", k, "paper"],
+			[5.9, k, "act", "read"]]}),
+		s.say(k, "KHẢI", "Còn Tùng?", -0.6, {"b": sau, "cam": "close", "do": [
+			[0.0, k, "prop", "R", ""],
+			[0.0, k, "act", "low", 1.4]]}),
+		s.say(sau, "CÔ SÁU", "Tùng Bạc giờ mặc vest, đi xe hơi, ngồi bên phải ông Lã Quyền. Đừng tin nó nữa con.", 0.3, {"b": k, "do": [
+			[0.0, sau, "act", "crossed", 1.6],
+			[1.7, sau, "act", "wag", 2.2],
+			[3.0, k, "nod", "down"],
+			[4.0, sau, "nod", "shake"]]}),
+		{"from": V(-64.6, 1.9, 22.6), "to": V(-67.6, 3.0, 26.5), "look": V(-66.2, 1.45, 17.6), "look_to": V(-65.6, 1.5, 16.0), "who": "KHẢI", "text": "Con đâu có tin. Con tới đòi.", "talk": k, "b": sau, "dur": 5.0, "do": [
+			[0.0, k, "act", "palm", 1.3],
+			[1.6, k, "walk", Vector2(-66.3, 19.8), 1.15]]},
 	])
 
 # ================= CHƯƠNG 2 =================
@@ -59,8 +85,15 @@ func m2() -> void:
 	var bike := s.car("scooter", -57, 28, -PI / 2, "#e0232f")
 	var sau := s.actor("sau", -62, 23.4, 0)
 	await cine([
-		s.say(sau, "CÔ SÁU", "Cáo! Tụi nó kéo tới Xóm Chài rồi. Má mày đang đứng chặn trước cửa đó!", 0.5, {"fade": true}),
-		s.say(k, "KHẢI", "Con tới liền.", -0.5),
+		s.say(sau, "CÔ SÁU", "Cáo! Tụi nó kéo tới Xóm Chài rồi. Má mày đang đứng chặn trước cửa đó!", 0.5, {"fade": true, "b": k, "do": [
+			[0.0, sau, "put", Vector2(-62, 20.6), 0.0],
+			[0.0, sau, "walk", Vector2(-62, 25.6), 3.4, k],
+			[1.6, sau, "act", "surprise", 1.1],
+			[2.8, sau, "act", "point", 2.8, V(-124, 1.5, 120)]]}),
+		s.say(k, "KHẢI", "Con tới liền.", -0.5, {"b": sau, "do": [
+			[0.0, sau, "step", Vector2(-62, 26.35), 0.9],
+			[0.5, k, "act", "reach", 0.9, sau],
+			[1.5, k, "walk", Vector2(-58, 27.6), 4.5]]}),
 	])
 	sau.remove()
 	title(2, "Xóm Chài Không Bán")
@@ -74,10 +107,25 @@ func m2() -> void:
 		bike.place(-132, 150, PI / 2)
 	s.place(k, -124, 134.5, PI)
 	g.yaw = PI
+	var charge := [[0.0, boss, "act", "laugh", 1.4], [1.6, boss, "prop", "R", ""], [1.6, boss, "act", "point", 2.4, k]]
+	for n in thugs.size():
+		var a: Actor = thugs[n]
+		charge.append([1.8 + n * 0.15, a, "walk", a.p.move_toward(Vector2(-124, 131.4), 1.4), 1.3, k])
+		charge.append([3.4, a, "act", "palm" if n % 2 == 0 else "crossed"])
 	await cine([
-		{"time": 19.3, "from": V(-113, 7, 139), "to": V(-118, 3.4, 133), "look": V(-124, 1.6, 120), "who": "HỔ MẬP", "text": "Hạn chót là tối nay nghe bà con! Ký vô, lãnh tiền, dọn đi. Không ký thì anh em dọn giùm.", "fade": true},
-		s.say(k, "KHẢI", "Nhà này không bán.", 0.4),
-		s.say(boss, "HỔ MẬP", "Ủa, thằng tù mới ra hả? Anh em, cho nó một bài.", -0.4),
+		{"time": 19.3, "from": V(-117.4, 3.4, 127.6), "to": V(-120.8, 2.2, 123.4), "look": V(-124.2, 1.45, 119.2), "who": "HỔ MẬP", "text": "Hạn chót là tối nay nghe bà con! Ký vô, lãnh tiền, dọn đi. Không ký thì anh em dọn giùm.", "fade": true, "talk": boss, "do": [
+			[0.0, boss, "prop", "R", "paper"],
+			[0.0, boss, "act", "announce", 3.8],
+			[0.0, boss, "walk", Vector2(-122.9, 118.8), 0.75, 0.0],
+			[3.6, boss, "walk", Vector2(-125.3, 119.0), 0.9, 0.0],
+			[0.0, thugs[0], "act", "crossed"],
+			[0.0, thugs[1], "act", "palm"],
+			[0.0, thugs[2], "act", "hips"],
+			[0.0, thugs[3], "act", "crossed"]]},
+		s.say(k, "KHẢI", "Nhà này không bán.", 0.4, {"b": boss, "do": [
+			[0.0, k, "walk", Vector2(-124, 131.4), 1.3, boss],
+			[2.0, k, "act", "crossed"]]}),
+		s.say(boss, "HỔ MẬP", "Ủa, thằng tù mới ra hả? Anh em, cho nó một bài.", -0.4, {"b": k, "cam": "low", "do": charge}),
 	])
 	boss.invuln = true
 	boss.team = "cast"
@@ -94,8 +142,19 @@ func m2() -> void:
 	linh.aim_t = 30.0
 	s.place(k, -125.4, 131, PI)
 	await cine([
-		{"from": V(-117, 2.4, 117), "to": V(-120, 2, 115), "look": V(-124, 1.6, 108), "who": "HỔ MẬP", "text": "Được lắm. Lấy đồ nghề ra đây!", "fade": true},
-		{"from": V(-118, 3, 143), "to": V(-121, 2.1, 141), "look": V(-124, 1.6, 130), "who": "LINH", "text": "Anh tính lấy nắm đấm đỡ đạn hả? Chụp!", "sfx": "whoosh"},
+		{"from": V(-121.4, 2.3, 116.8), "to": V(-122.4, 1.95, 113.8), "look": V(-123.8, 1.5, 108.4), "who": "HỔ MẬP", "text": "Được lắm. Lấy đồ nghề ra đây!", "fade": true, "talk": boss, "do": [
+			[0.0, boss, "act", "go", 1.4],
+			[0.8, guns[0], "aim", true],
+			[1.1, guns[1], "aim", true],
+			[1.4, guns[2], "aim", true],
+			[1.5, boss, "act", "pump", 1.8]]},
+		# Linh ném súng, Khải chụp
+		{"from": V(-119.8, 2.1, 134.6), "to": V(-120.9, 1.7, 133.2), "look": V(-124.5, 1.2, 131.9), "who": "LINH", "text": "Anh tính lấy nắm đấm đỡ đạn hả? Chụp!", "sfx": "whoosh", "talk": linh, "b": k, "dur": 4.6, "do": [
+			[0.0, linh, "aim", false],
+			[0.0, linh, "walk", Vector2(-123.7, 132.5), 2.3, k],
+			[0.9, k, "face", linh],
+			[2.0, linh, "holster"],
+			[2.3, linh, "throw", k, "pistol"]]},
 	])
 	linh.aim_t = 0.0
 	s.arm("khai", {"pistol": 96})
@@ -111,13 +170,35 @@ func m2() -> void:
 	s.place(k, -125, 126, PI / 2)
 	s.place(linh, -122.4, 126, -PI / 2)
 	await cine([
-		s.say(k, "KHẢI", "Cô là ai?", 0.45, {"fade": true}),
-		s.say(linh, "LINH", "Linh. Giang hồ gọi là Én. Anh tôi mất tích khi đang giữ quyển sổ đen của Lã Quyền.", -0.45),
-		s.say(k, "KHẢI", "Sổ đen?", 0.3),
-		s.say(linh, "LINH", "Tiền hối lộ, tên quan chức, tên đội an ninh. Sổ ra ánh sáng là Hắc Long sập. Tôi cần một tay lái. Anh cần tiền giữ xóm.", -0.3),
-		s.say(k, "KHẢI", "Cô bắn được đó.", 0.6),
-		s.say(linh, "LINH", "Biết.", -0.6),
-		{"from": V(-110, 4, 142), "to": V(-104, 18, 158), "look": V(-124, 2, 124), "who": "DẪN CHUYỆN", "text": "Một tay lái vừa ra tù. Một cô gái đi tìm anh. Hắc Long chưa biết mình sắp gặp rắc rối."},
+		s.say(k, "KHẢI", "Cô là ai?", 0.45, {"fade": true, "b": linh, "do": [
+			[0.0, k, "holster"],
+			[0.0, linh, "holster"],
+			[0.0, k, "step", Vector2(-124.2, 126), 0.7]]}),
+		s.say(linh, "LINH", "Linh. Giang hồ gọi là Én. Anh tôi mất tích khi đang giữ quyển sổ đen của Lã Quyền.", -0.45, {"b": k, "do": [
+			[0.1, linh, "act", "self", 1.8],
+			[3.4, linh, "nod", "down"],
+			[3.4, linh, "act", "sad", 2.2]]}),
+		s.say(k, "KHẢI", "Sổ đen?", 0.3, {"b": linh, "cam": "close", "do": [
+			[0.0, k, "act", "think"]]}),
+		s.say(linh, "LINH", "Tiền hối lộ, tên quan chức, tên đội an ninh. Sổ ra ánh sáng là Hắc Long sập. Tôi cần một tay lái. Anh cần tiền giữ xóm.", -0.3, {"b": k, "do": [
+			[0.0, linh, "act", "count_fingers", 2.8],
+			[3.0, linh, "act", "chop", 2.0],
+			[3.6, k, "nod", "nod"],
+			[5.3, linh, "act", "point", 1.4, k],
+			[6.8, linh, "act", "self", 1.5]]}),
+		s.say(k, "KHẢI", "Cô bắn được đó.", 0.6, {"b": linh, "do": [
+			[0.0, k, "nod", "up"],
+			[0.2, k, "act", "crossed"]]}),
+		s.say(linh, "LINH", "Biết.", -0.6, {"b": k, "cam": "close", "do": [
+			[0.0, linh, "act", "hips"],
+			[0.3, linh, "nod", "up"]]}),
+		# đập tay kiểu giang hồ
+		{"from": V(-120.6, 1.75, 129.0), "to": V(-116.5, 6.5, 138.0), "look": V(-123.4, 1.3, 126), "look_to": V(-124, 1.4, 125), "who": "DẪN CHUYỆN", "text": "Một tay lái vừa ra tù. Một cô gái đi tìm anh. Hắc Long chưa biết mình sắp gặp rắc rối.", "dur": 7.5, "do": [
+			[0.0, k, "act", ""],
+			[0.0, linh, "act", ""],
+			[0.0, k, "walk", Vector2(-123.62, 126), 0.8, linh],
+			[0.0, linh, "walk", Vector2(-123.08, 126), 0.8, k],
+			[0.8, k, "dap", linh, 2.4]]},
 	])
 
 # ================= CHƯƠNG 3 =================
@@ -129,10 +210,17 @@ func m3() -> void:
 	l.set_weapon("pistol")
 	s.car("scooter", 58, 98, -PI / 2, "#10916b")
 	await cine([
-		{"from": V(94, 34, 62), "to": V(76, 9, 86), "look": V(62, 6, 112), "who": "DẪN CHUYỆN", "text": "Đêm đó trời đổ mưa. Cảng số 4 chưa bao giờ đông lính gác đến vậy.", "fade": true},
-		s.say(l, "LINH", "Cảng số 4 có một máy chủ ngầm. Nếu anh Phong để lại dấu vết, nó nằm trong đó.", 0.4),
+		{"from": V(90, 30, 80), "to": V(70, 6, 97), "look": V(62, 2, 102.5), "who": "DẪN CHUYỆN", "text": "Đêm đó trời đổ mưa. Cảng số 4 chưa bao giờ đông lính gác đến vậy.", "fade": true, "do": [
+			[0.0, l, "act", "check_gun"]]},
+		s.say(l, "LINH", "Cảng số 4 có một máy chủ ngầm. Nếu anh Phong để lại dấu vết, nó nằm trong đó.", 0.4, {"do": [
+			[0.0, l, "act", "point", 2.6, V(186, 2, 60)],
+			[2.8, l, "act", "check_gun", 3.0]]}),
 		s.say(l, "KHẢI", "(Bộ đàm) Tôi nghe rõ. Cần gì cứ hú.", -0.7),
-		s.say(l, "LINH", "Cần anh đừng nói cái giọng đó.", 0.2),
+		s.say(l, "LINH", "Cần anh đừng nói cái giọng đó.", 0.2, {"dur": 5.0, "do": [
+			[0.0, l, "radio", "radio_talk"],
+			[1.9, l, "prop", "R", ""],
+			[1.9, l, "act", ""],
+			[2.0, l, "walk", Vector2(58.9, 98.4), 1.6]]}),
 	])
 	title(3, "Cánh Én Đêm Mưa")
 	await reach(186, 92, 10, "Chạy đến Bến Cảng số 4 ở phía đông")
@@ -141,7 +229,12 @@ func m3() -> void:
 	g.hud.toast("Lính gác phát hiện bạn khi đến gần. Nút KỸ NĂNG làm chậm thời gian.")
 	await interact(187, 66, "Tìm máy chủ có đèn xanh và đứng cạnh nó để sao chép", 7, "Đang sao chép dữ liệu")
 	await cine([
-		{"from": V(192, 7, 80), "to": V(187, 13, 92), "look": V(187, 1, 64), "who": "LINH", "text": "Xong rồi... Chết. Báo động.", "sfx": "whoosh"},
+		{"cam": "med", "a": g.hero, "side": 0.9, "who": "LINH", "text": "Xong rồi... Chết. Báo động.", "sfx": "whoosh", "talk": g.hero, "dur": 4.6, "do": [
+			[0.0, g.hero, "holster"],
+			[0.0, g.hero, "face", Vector2(187, 66)],
+			[0.0, g.hero, "act", "tinker", 1.3],
+			[1.4, g.hero, "act", "recoil", 0.9],
+			[2.4, g.hero, "act", "look_around", 2.1]]},
 	])
 	g.security.set_level(2)
 	await lose_heat()
@@ -149,10 +242,20 @@ func m3() -> void:
 	var me := s.place(g.hero, 8, -82, PI)
 	g.yaw = PI
 	await cine([
-		{"from": V(11.4, 2.3, -85.6), "to": V(10.2, 2.05, -84.6), "look": s.head(me), "who": "LINH", "text": "Camera tầng bốn mươi của tháp... Anh Phong. Anh ấy còn sống.", "fade": true, "fov": 42.0},
-		{"from": V(9.6, 2.2, -78.6), "to": V(9.2, 2.4, -77.4), "look": V(7.4, 1.8, -83), "look_to": V(2, 40, -124), "who": "KHẢI", "text": "(Bộ đàm) Vậy mình leo lên đó đón ảnh về."},
-		{"from": V(14, 3.5, -76), "to": V(19, 9, -66), "look": V(8, 1.5, -82), "who": "LINH", "text": "Cần thẻ VIP của Quyền. Tối thứ bảy Tùng Bạc mở giải đua cho đám nhà giàu. Giải nhất là tấm thẻ đó."},
-		{"from": V(48, 70, -30), "to": V(30, 92, -66), "look": V(0, 90, -124), "who": "KHẢI", "text": "(Bộ đàm) Tùng... Được. Tối thứ bảy tôi đua.", "fade": true},
+		{"from": V(11.4, 2.3, -85.6), "to": V(10.2, 2.05, -84.6), "look": s.head(me), "who": "LINH", "text": "Camera tầng bốn mươi của tháp... Anh Phong. Anh ấy còn sống.", "fade": true, "fov": 42.0, "talk": me, "dur": 6.0, "do": [
+			[0.0, me, "holster"],
+			[0.0, me, "prop", "R", "phone"],
+			[0.0, me, "act", "look_phone", 3.0],
+			[3.0, me, "act", "gasp", 2.2]]},
+		{"from": V(9.6, 2.2, -78.6), "to": V(9.2, 2.4, -77.4), "look": V(7.4, 1.8, -83), "look_to": V(2, 40, -124), "who": "KHẢI", "text": "(Bộ đàm) Vậy mình leo lên đó đón ảnh về.", "listen": me, "do": [
+			[0.0, me, "radio"],
+			[0.4, me, "face", Vector2(0, -124)],
+			[1.6, me, "nod", "up"]]},
+		{"from": V(12.2, 2.1, -77.4), "to": V(13.6, 3.0, -74.6), "look": V(9.0, 1.35, -81.4), "who": "LINH", "text": "Cần thẻ VIP của Quyền. Tối thứ bảy Tùng Bạc mở giải đua cho đám nhà giàu. Giải nhất là tấm thẻ đó.", "talk": me, "do": [
+			[0.0, me, "radio", "radio_talk"],
+			[0.2, me, "walk", Vector2(9.4, -80.2), 0.55]]},
+		{"from": V(48, 70, -30), "to": V(30, 92, -66), "look": V(0, 90, -124), "who": "KHẢI", "text": "(Bộ đàm) Tùng... Được. Tối thứ bảy tôi đua.", "fade": true, "listen": me, "do": [
+			[0.0, me, "radio"]]},
 	])
 	s.give("linh", "smg", 150)
 	g.hud.toast("Linh nhận được Tiểu liên Ong Vàng")
@@ -166,11 +269,27 @@ func m4() -> void:
 	var tung := s.actor("tung", -107, 217, -PI / 2)
 	if not s.retry:
 		await cine([
-			{"from": V(-92, 9, 236), "to": V(-100, 3, 227), "look": V(-113, 1.2, 217), "who": "DẪN CHUYỆN", "text": "Đường biển, chín giờ tối. Cả đám nhà giàu Vịnh Rồng đều đặt cửa cho Tùng Bạc.", "fade": true},
-			s.say(tung, "TÙNG BẠC", "Cáo! Ra tù mà không báo anh em một tiếng?", 0.45),
-			s.say(k, "KHẢI", "Anh em? Năm năm mày không gửi nổi một gói mì.", -0.45),
-			s.say(tung, "TÙNG BẠC", "Thắng tao đi rồi nói chuyện. Thẻ VIP của chủ tịch dành cho đứa về nhất.", 0.25),
-			s.say(k, "KHẢI", "Mày vẫn khoái lấy đồ người khác ra cá.", -0.25),
+			{"from": V(-96, 5.5, 231), "to": V(-103.5, 2.5, 224.5), "look": V(-110, 1.2, 217), "who": "DẪN CHUYỆN", "text": "Đường biển, chín giờ tối. Cả đám nhà giàu Vịnh Rồng đều đặt cửa cho Tùng Bạc.", "fade": true, "do": [
+				[0.0, tung, "act", "crossed"],
+				[0.0, k, "put", Vector2(-112.8, 217), PI / 2],
+				[0.3, k, "walk", Vector2(-109.2, 217), 1.1, tung]]},
+			s.say(tung, "TÙNG BẠC", "Cáo! Ra tù mà không báo anh em một tiếng?", 0.45, {"b": k, "do": [
+				[0.0, tung, "act", "open", 1.8],
+				[0.3, tung, "step", Vector2(-107.7, 217), 0.7]]}),
+			s.say(k, "KHẢI", "Anh em? Năm năm mày không gửi nổi một gói mì.", -0.45, {"b": tung, "do": [
+				[0.0, k, "walk", Vector2(-108.3, 217), 1.3, tung],
+				[1.5, k, "act", "shove", 0.8],
+				[1.75, tung, "act", "recoil", 0.9],
+				[1.75, tung, "step", Vector2(-106.9, 217), 3.0],
+				[2.6, k, "act", "crossed"]]}),
+			s.say(tung, "TÙNG BẠC", "Thắng tao đi rồi nói chuyện. Thẻ VIP của chủ tịch dành cho đứa về nhất.", 0.25, {"b": k, "do": [
+				[0.0, tung, "act", "hips", 1.8],
+				[1.9, tung, "prop", "R", "card"],
+				[1.9, tung, "act", "show", 2.8]]}),
+			s.say(k, "KHẢI", "Mày vẫn khoái lấy đồ người khác ra cá.", -0.25, {"b": tung, "dur": 4.8, "do": [
+				[0.0, tung, "prop", "R", ""],
+				[0.1, k, "act", "point", 1.7, tung],
+				[2.1, k, "walk", Vector2(-113.2, 219.2), 1.7]]}),
 		])
 	tung.remove()
 	g.enter_vehicle(mine, true)
@@ -189,11 +308,28 @@ func m4() -> void:
 	s.place(k, -32.6, 217, PI / 2)
 	var t2 := s.actor("tung", -29.6, 217, -PI / 2)
 	await cine([
-		s.say(t2, "TÙNG BẠC", "...Mày chạy còn điên hơn hồi xưa.", 0.45, {"fade": true}),
-		s.say(t2, "TÙNG BẠC", "Nghe tao, Cáo. Đừng leo lên tháp đó. Có chuyện trên đó mày không muốn biết đâu.", 0.2),
-		s.say(k, "KHẢI", "Chuyện đầu tiên tao muốn biết: đêm đó sao mày bỏ chạy.", -0.45),
-		s.say(t2, "TÙNG BẠC", "...Cầm thẻ đi.", 0.6),
-		{"from": V(-20, 3, 228), "to": V(-10, 12, 240), "look": V(-32, 1.5, 217), "who": "DẪN CHUYỆN", "text": "Tùng không trả lời. Nhưng tay nó run khi đưa tấm thẻ."},
+		s.say(t2, "TÙNG BẠC", "...Mày chạy còn điên hơn hồi xưa.", 0.45, {"fade": true, "b": k, "do": [
+			[0.0, k, "act", "hips"],
+			[0.2, t2, "act", "clap", 1.7],
+			[2.0, t2, "nod", "shake"]]}),
+		s.say(t2, "TÙNG BẠC", "Nghe tao, Cáo. Đừng leo lên tháp đó. Có chuyện trên đó mày không muốn biết đâu.", 0.2, {"b": k, "do": [
+			[0.0, t2, "walk", Vector2(-31.1, 217), 0.9, k],
+			[1.7, t2, "act", "look_around", 1.4],
+			[3.3, t2, "act", "self", 1.6]]}),
+		s.say(k, "KHẢI", "Chuyện đầu tiên tao muốn biết: đêm đó sao mày bỏ chạy.", -0.45, {"b": t2, "do": [
+			[0.0, k, "walk", Vector2(-32.05, 217), 0.8, t2],
+			[0.9, k, "act", "point", 2.2, t2],
+			[1.4, t2, "nod", "down"]]}),
+		# đưa thẻ, tay run
+		s.say(t2, "TÙNG BẠC", "...Cầm thẻ đi.", 0.6, {"b": k, "cam": "two", "dur": 4.0, "do": [
+			[0.0, t2, "prop", "R", "card"],
+			[0.0, t2, "act", "tremble", 1.2],
+			[1.3, t2, "hand", k, "card"]]}),
+		{"from": V(-30.3, 1.75, 219.8), "to": V(-24.5, 5.0, 229), "look": V(-31.6, 1.3, 217), "who": "DẪN CHUYỆN", "text": "Tùng không trả lời. Nhưng tay nó run khi đưa tấm thẻ.", "dur": 5.5, "do": [
+			[0.0, k, "prop", "R", "card"],
+			[0.0, k, "act", "look_phone"],
+			[0.3, t2, "nod", "down"],
+			[1.2, t2, "walk", Vector2(-25.4, 215.0), 1.3]]},
 	])
 
 # ================= CHƯƠNG 5 =================
@@ -204,9 +340,20 @@ func m5() -> void:
 	var sau := s.actor("sau", -62, 23.4, 0)
 	s.arm("khai", {"pistol": 120})
 	await cine([
-		s.say(sau, "CÔ SÁU", "Tiền mua đứt Xóm Chài nằm trong xe bọc thép của Hắc Long. Chiều nay nó chạy ngang khu trung tâm.", 0.45, {"fade": true}),
-		s.say(k, "KHẢI", "Tiền của xóm thì phải về lại xóm.", -0.45),
-		s.say(sau, "CÔ SÁU", "Cẩn thận, có xe hộ tống. Lấy được thì chở thẳng về gara Chú Tư.", 0.2),
+		s.say(sau, "CÔ SÁU", "Tiền mua đứt Xóm Chài nằm trong xe bọc thép của Hắc Long. Chiều nay nó chạy ngang khu trung tâm.", 0.45, {"fade": true, "b": k, "do": [
+			[0.0, k, "holster"],
+			[0.0, sau, "put", Vector2(-62, 22.2), 0.0],
+			[0.0, sau, "walk", Vector2(-62, 25.5), 1.3, k],
+			[3.0, sau, "act", "open", 1.6],
+			[4.8, sau, "face", Vector2(0, -124)],
+			[5.0, sau, "act", "point", 2.2, V(0, 1.5, -124)]]}),
+		s.say(k, "KHẢI", "Tiền của xóm thì phải về lại xóm.", -0.45, {"b": sau, "do": [
+			[0.2, k, "act", "chest_thump", 1.4]]}),
+		s.say(sau, "CÔ SÁU", "Cẩn thận, có xe hộ tống. Lấy được thì chở thẳng về gara Chú Tư.", 0.2, {"b": k, "do": [
+			[0.0, sau, "step", Vector2(-62, 26.35), 0.9],
+			[1.0, sau, "act", "reach", 1.5, k],
+			[1.6, k, "nod", "nod"],
+			[2.7, sau, "act", "wag", 1.6]]}),
 	])
 	sau.remove()
 	title(5, "Chuyến Xe Tiền")
@@ -274,9 +421,24 @@ func m5() -> void:
 	s.place(k, bay.x - 6, bay.y + 3.4, PI * 0.75)
 	var tu := s.actor("tu", bay.x - 3.6, bay.y + 1.4, -PI * 0.3)
 	await cine([
-		{"from": V(bay.x - 17, 5, bay.y + 11), "to": V(bay.x - 12, 3, bay.y + 8), "look": V(bay.x - 2, 1.5, bay.y), "who": "CHÚ TƯ", "text": "Trời đất, cả một núi tiền! Để chú sơn nó thành xe bán kem, đố ai nhận ra.", "fade": true},
-		s.say(k, "KHẢI", "Chia cho xóm trước. Phần còn lại lo đêm khai trương.", -0.35),
-		s.say(tu, "CHÚ TƯ", "Chú biếu mày khẩu Hoa Cải của ổng hồi xưa. Đừng làm trầy.", 0.35),
+		{"from": V(bay.x - 2.4, 2.5, bay.y + 7.4), "to": V(bay.x - 3.6, 2.1, bay.y + 5.9), "look": V(bay.x - 3.7, 1.25, bay.y + 1.4), "who": "CHÚ TƯ", "text": "Trời đất, cả một núi tiền! Để chú sơn nó thành xe bán kem, đố ai nhận ra.", "fade": true, "talk": tu, "dur": 6.4, "do": [
+			[0.0, k, "act", "hips"],
+			[0.0, tu, "walk", Vector2(bay.x - 2.9, bay.y + 0.75), 1.0, PI / 2],
+			[0.9, tu, "act", "surprise", 1.5],
+			[2.6, tu, "prop", "R", "money"],
+			[2.6, tu, "face", k],
+			[2.8, tu, "act", "show", 2.4]]},
+		s.say(k, "KHẢI", "Chia cho xóm trước. Phần còn lại lo đêm khai trương.", -0.35, {"b": tu, "do": [
+			[0.0, tu, "prop", "R", ""],
+			[0.0, tu, "walk", Vector2(bay.x - 3.55, bay.y + 2.05), 1.2, k],
+			[0.0, k, "walk", Vector2(bay.x - 4.45, bay.y + 2.4), 1.2, tu],
+			[1.1, k, "act", "chop", 2.0]]}),
+		s.say(tu, "CHÚ TƯ", "Chú biếu mày khẩu Hoa Cải của ổng hồi xưa. Đừng làm trầy.", 0.35, {"b": k, "do": [
+			[0.0, tu, "prop", "R", "shotgun"],
+			[0.0, tu, "act", "give2", 2.0],
+			[2.0, tu, "hand", k, "shotgun"],
+			[3.4, k, "act", "check_gun", 2.0],
+			[3.8, tu, "act", "reach", 1.6, k]]}),
 	])
 	s.give("khai", "shotgun", 36)
 	g.hud.toast("Khải nhận được Hoa Cải 12 ly")
@@ -291,9 +453,25 @@ func m6() -> void:
 	var mate := s.actor("sec", 162.6, -58.5, -PI / 2)
 	s.arm("khai", {"pistol": 150})
 	await cine([
-		s.say(vu, "ĐẠI ÚY VŨ", "Chủ tịch muốn con bé đó im miệng. Đêm khai trương, dọn sạch Xóm Chài luôn.", 0.45, {"fade": true}),
-		s.say(k, "LINH", "(Bộ đàm) Khải, hắn giữ sơ đồ an ninh của tháp. Đừng để hắn thoát.", 0.5),
-		s.say(k, "KHẢI", "Hắn không thoát được đâu.", -0.35),
+		s.say(vu, "ĐẠI ÚY VŨ", "Chủ tịch muốn con bé đó im miệng. Đêm khai trương, dọn sạch Xóm Chài luôn.", 0.45, {"fade": true, "b": mate, "cam": "low", "do": [
+			[0.0, vu, "face", mate],
+			[0.0, mate, "face", vu],
+			[0.0, vu, "prop", "R", "cig"],
+			[0.0, vu, "act", "smoke", 3.0],
+			[0.0, k, "act", "crouch"],
+			[3.2, vu, "prop", "R", ""],
+			[3.2, vu, "act", "cut_throat", 1.8],
+			[3.8, mate, "nod", "nod"]]}),
+		s.say(k, "LINH", "(Bộ đàm) Khải, hắn giữ sơ đồ an ninh của tháp. Đừng để hắn thoát.", 0.5, {"cam": "full", "do": [
+			[0.0, k, "face", vu],
+			[0.1, k, "act", "crouch_radio"]]}),
+		s.say(k, "KHẢI", "Hắn không thoát được đâu.", -0.35, {"cam": "full", "dur": 4.4, "do": [
+			[0.0, k, "radio", "crouch_radio"],
+			[0.8, vu, "walk", Vector2(153.4, -61.6), 1.3],
+			[1.0, mate, "walk", Vector2(155.2, -60.4), 1.3],
+			[1.7, k, "prop", "R", ""],
+			[1.7, k, "act", ""],
+			[1.8, k, "walk", Vector2(150.4, -103.2), 3.2]]}),
 	])
 	vu.remove()
 	mate.remove()
@@ -314,9 +492,22 @@ func m6() -> void:
 	var b := vcar.pos() - fwd * 6.0
 	s.place(k, b.x, b.y, vcar.heading)
 	var v2 := s.actor("vu", b.x + fwd.x * 2.6, b.y + fwd.y * 2.6, vcar.heading + PI)
+	var gy := g.world.ground_y(b.x, b.y)
+	var aim := b + fwd * 1.9
+	var c0 := b - fwd * 2.1 + side * 1.7
+	var c1 := b - fwd * 1.6 + side * 1.5
+	if g.world.ray(V(aim.x, gy + 1.0, aim.y), V(c0.x, gy + 1.9, c0.y)) < 1.0:
+		c0 = b - fwd * 2.1 - side * 1.7
+		c1 = b - fwd * 1.6 - side * 1.5
 	await cine([
-		s.say(v2, "ĐẠI ÚY VŨ", "Tụi bây tưởng Quyền giữ hết hả? Chìa khóa tầng bốn mươi nằm trong tay thằng Tùng!", 0.45, {"fade": true}),
-		s.say(k, "KHẢI", "Tùng...", -0.4),
+		s.say(v2, "ĐẠI ÚY VŨ", "Tụi bây tưởng Quyền giữ hết hả? Chìa khóa tầng bốn mươi nằm trong tay thằng Tùng!", 0.45, {"fade": true, "b": k, "from": V(c0.x, gy + 1.9, c0.y), "to": V(c1.x, gy + 1.8, c1.y), "look": V(aim.x, gy + 1.0, aim.y), "do": [
+			[0.0, v2, "act", "kneel_up"],
+			[0.0, k, "draw", "pistol"],
+			[0.0, k, "aim", true]]}),
+		s.say(k, "KHẢI", "Tùng...", -0.4, {"b": v2, "cam": "close", "do": [
+			[0.2, k, "aim", false],
+			[0.3, k, "nod", "down"],
+			[0.3, v2, "act", "kneel"]]}),
 		s.say(k, "LINH", "(Bộ đàm) Đêm mai, đêm khai trương tháp. Mọi thứ kết thúc ở đó.", 0.2),
 		{"from": V(60, 30, -20), "to": V(34, 74, -60), "look": V(0, 80, -124), "who": "DẪN CHUYỆN", "text": "Còn một đêm. Một tòa tháp. Một món nợ năm năm.", "fade": true},
 	])
@@ -334,11 +525,24 @@ func m7() -> void:
 	k.armor = 100.0
 	k.set_weapon("smg")
 	await cine([
-		{"from": V(86, 24, 6), "to": V(56, 62, -22), "look": V(0, 72, -124), "look_to": V(0, 108, -124), "who": "DẪN CHUYỆN", "text": "Đêm khai trương Tháp Hắc Long. Pháo hoa cho khách quý, dùi cui cho người nghèo.", "fade": true, "run": func(): s.fw = 9.0, "dur": 6.5},
-		s.say(k, "KHẢI", "Én nè, lỡ có chuyện gì...", 0.45),
-		s.say(linh, "LINH", "Đừng nói mấy câu đó trước giờ làm.", -0.45),
-		s.say(k, "KHẢI", "Vậy nói câu này: cô bắn giùm cái.", 0.3),
-		s.say(linh, "LINH", "Cái đó thì được.", -0.3),
+		{"from": V(86, 24, 6), "to": V(56, 62, -22), "look": V(0, 72, -124), "look_to": V(0, 108, -124), "who": "DẪN CHUYỆN", "text": "Đêm khai trương Tháp Hắc Long. Pháo hoa cho khách quý, dùi cui cho người nghèo.", "fade": true, "run": func(): s.fw = 9.0, "dur": 6.5, "do": [
+			[0.0, k, "holster"],
+			[0.0, linh, "holster"],
+			[0.0, k, "act", "look_up"],
+			[0.0, linh, "act", "look_up"]]},
+		s.say(k, "KHẢI", "Én nè, lỡ có chuyện gì...", 0.45, {"b": linh, "do": [
+			[0.0, k, "act", ""],
+			[0.0, linh, "act", ""],
+			[0.0, linh, "walk", Vector2(-0.4, -41.05), 0.9, k],
+			[0.0, k, "face", Vector2(-0.4, -41.05)],
+			[0.9, k, "act", "low", 1.5]]}),
+		s.say(linh, "LINH", "Đừng nói mấy câu đó trước giờ làm.", -0.45, {"b": k, "cam": "close", "do": [
+			[0.2, linh, "act", "shush", 1.8, k]]}),
+		s.say(k, "KHẢI", "Vậy nói câu này: cô bắn giùm cái.", 0.3, {"b": linh, "do": [
+			[0.1, k, "act", "shrug", 1.8]]}),
+		s.say(linh, "LINH", "Cái đó thì được.", -0.3, {"b": k, "cam": "two", "dur": 3.8, "do": [
+			[0.0, linh, "nod", "nod"],
+			[0.5, linh, "fistbump", k, 1.8]]}),
 	])
 	title(7, "Đêm Rồng Gãy Cánh")
 	linh.set_weapon("smg")
@@ -351,7 +555,10 @@ func m7() -> void:
 	await kill(front, "Phá vòng an ninh trước tháp")
 	s.allies = []
 	await cine([
-		s.say(linh, "LINH", "Cửa tháp ăn điện từ ba trạm quanh đây. Để tôi cắt.", 0.4, {"fade": true}),
+		s.say(linh, "LINH", "Cửa tháp ăn điện từ ba trạm quanh đây. Để tôi cắt.", 0.4, {"fade": true, "b": g.hero, "do": [
+			[0.0, linh, "holster"],
+			[0.3, linh, "act", "point", 1.7, V(-36.4, 1.5, -124)],
+			[2.1, linh, "act", "point", 1.7, V(36.4, 1.5, -124)]]}),
 	])
 	s.as_char("linh", 16, -93, -PI / 2)
 	g.hero.armor = 100.0
@@ -381,11 +588,21 @@ func m7() -> void:
 	var door := s.place(g.chars.linh, 2.4, -107.6, -0.72)
 	door.set_weapon("fists")
 	await cine([
-		{"from": V(30, 14, -80), "to": V(14, 5, -92), "look": V(0, 3, -109), "who": "DẪN CHUYỆN", "text": "Ba trạm điện tắt ngấm. Chỉ còn một cánh cửa giữa họ và đỉnh tháp.", "fade": true},
-		s.say(k, "KHẢI", "Én, cửa mở chưa?", -0.35),
-		s.say(door, "LINH", "Cho tôi bốn mươi giây. Giữ sảnh!", 0.35),
+		{"from": V(30, 14, -80), "to": V(14, 5, -92), "look": V(0, 3, -109), "who": "DẪN CHUYỆN", "text": "Ba trạm điện tắt ngấm. Chỉ còn một cánh cửa giữa họ và đỉnh tháp.", "fade": true, "do": [
+			[0.0, door, "put", Vector2(2.4, -108.3), PI],
+			[0.0, door, "act", "tinker"],
+			[0.0, k, "holster"]]},
+		s.say(k, "KHẢI", "Én, cửa mở chưa?", -0.35, {"b": door, "do": [
+			[0.0, k, "face", door]]}),
+		s.say(door, "LINH", "Cho tôi bốn mươi giây. Giữ sảnh!", 0.35, {"b": k, "do": [
+			[0.0, door, "act", ""],
+			[0.0, door, "face", k],
+			[0.3, door, "act", "go", 1.4],
+			[2.0, door, "face", PI],
+			[2.0, door, "act", "tinker"]]}),
 	])
 	s.place(door, 2.4, -108, PI)
+	door.act("tinker")
 	g.no_heat = true
 	var t := 40.0
 	var wave := 0
@@ -410,6 +627,7 @@ func m7() -> void:
 		g.marker = null
 	g.hud.timer("")
 	obj("")
+	door.calm()
 	g.sound.sfx("win")
 	for a in s.foes:
 		if is_instance_valid(a):
@@ -429,19 +647,69 @@ func m7() -> void:
 		tung.face_to(k.p)
 		tung.aim_t = 60.0
 	await cine([
-		{"time": 23.4, "from": V(52, 126, -62), "to": V(18, 110, -102), "look": V(0, 105, -124), "who": "DẪN CHUYỆN", "text": "Tầng thượng. Cả Vịnh Rồng nằm dưới chân.", "fade": true, "run": func(): s.fw = 6.0, "dur": 5.0},
-		s.say(quyen, "LÃ QUYỀN", "Năm năm trước, một thằng nhóc nhận tội thay bạn. Đêm nay nó leo lên tận đây để nhận thêm?", 0.35),
-		s.say(k, "KHẢI", "Tao leo lên để trả lại.", 0.35),
-		s.say(quyen, "LÃ QUYỀN", "Tùng. Xử nó đi. Như mày đã xử đời nó.", -0.3),
-		{"from": V(-7, 106.2, -114), "to": V(-5.4, 105.9, -115.4), "look": V(4.2, 105.6, -124), "who": "DẪN CHUYỆN", "text": "Tùng Bạc rút súng. Nòng súng chĩa thẳng vào Khải.", "run": draw_gun, "sfx": "hood"},
-		s.say(tung, "TÙNG BẠC", "Không. Đêm nay tới lượt tao trả nợ.", 0.6, {"run": func(): tung.face_to(quyen.p)}),
-		s.say(tung, "TÙNG BẠC", "Đêm đó tao bỏ chạy, vì tao mà bị bắt thì không còn ai giữ được mạng anh của con nhỏ này.", -0.5),
-		s.say(linh, "LINH", "Anh Phong!", -0.6),
-		s.say(phong, "PHONG", "Én. Em tới trễ năm năm đó.", 0.25),
-		s.say(k, "KHẢI", "Mày nín thinh năm năm trời?", -0.35),
-		s.say(tung, "TÙNG BẠC", "Giữ được một mạng người, mất một thằng bạn. Tao tính là lỗ.", 0.3),
-		s.say(quyen, "LÃ QUYỀN", "Sổ đen nằm trong tay tụi bây thì sao? Tiền của tao mua được cả đài truyền hình.", 0.15),
-		{"from": V(6, 107.6, -106), "to": V(3, 106.8, -110), "look": V(-1, 105.6, -124), "who": "DẪN CHUYỆN", "text": "Quyển sổ đang ở trong tay Khải."},
+		{"time": 23.4, "from": V(52, 126, -62), "to": V(18, 110, -102), "look": V(0, 105, -124), "who": "DẪN CHUYỆN", "text": "Tầng thượng. Cả Vịnh Rồng nằm dưới chân.", "fade": true, "run": func(): s.fw = 6.0, "dur": 5.0, "do": [
+			[0.0, k, "holster"],
+			[0.0, linh, "holster"],
+			[0.0, k, "put", Vector2(-2.6, -112.4), PI],
+			[0.0, linh, "put", Vector2(-0.3, -111.7), PI],
+			[0.0, quyen, "put", Vector2(0, -128), PI],
+			[0.0, quyen, "act", "back"],
+			[0.0, tung, "act", "hips"],
+			[0.0, phong, "act", "sad"],
+			[0.8, k, "walk", Vector2(-2.6, -117.5), 1.4, quyen],
+			[0.8, linh, "walk", Vector2(-0.3, -116.8), 1.4, quyen]]},
+		s.say(quyen, "LÃ QUYỀN", "Năm năm trước, một thằng nhóc nhận tội thay bạn. Đêm nay nó leo lên tận đây để nhận thêm?", 0.35, {"b": k, "cam": "low", "do": [
+			[0.8, quyen, "face", k],
+			[1.2, quyen, "walk", Vector2(0, -125.6), 0.75, k],
+			[4.4, quyen, "act", "wag", 2.4]]}),
+		s.say(k, "KHẢI", "Tao leo lên để trả lại.", 0.35, {"b": quyen, "do": [
+			[0.0, k, "act", "chest_thump", 1.6]]}),
+		s.say(quyen, "LÃ QUYỀN", "Tùng. Xử nó đi. Như mày đã xử đời nó.", -0.3, {"b": k, "do": [
+			[0.3, quyen, "act", "point", 2.4, k],
+			[1.0, tung, "watch", k],
+			[1.4, tung, "nod", "down"]]}),
+		{"from": V(-5.3, 106.0, -116.2), "to": V(-4.5, 105.9, -116.75), "look": V(3.4, 105.45, -122.6), "fov": 40.0, "who": "DẪN CHUYỆN", "text": "Tùng Bạc rút súng. Nòng súng chĩa thẳng vào Khải.", "run": draw_gun, "sfx": "hood", "do": [
+			[0.0, tung, "act", ""],
+			[0.4, k, "act", "recoil", 1.2],
+			[0.6, linh, "draw", "smg"],
+			[0.6, linh, "face", tung],
+			[0.7, linh, "aim", true]]},
+		s.say(tung, "TÙNG BẠC", "Không. Đêm nay tới lượt tao trả nợ.", 0.6, {"run": func(): tung.face_to(quyen.p), "b": quyen, "do": [
+			[0.3, k, "watch", tung],
+			[0.5, quyen, "act", "hands_up"]]}),
+		s.say(tung, "TÙNG BẠC", "Đêm đó tao bỏ chạy, vì tao mà bị bắt thì không còn ai giữ được mạng anh của con nhỏ này.", -0.5, {"b": k, "do": [
+			[0.8, tung, "watch", k],
+			[1.0, linh, "watch", tung],
+			[3.0, linh, "aim", false],
+			[3.8, linh, "holster"],
+			[4.4, linh, "nod", "down"]]}),
+		# anh em gặp lại
+		{"from": V(-0.7, 106.0, -119.2), "to": V(-1.4, 105.75, -120.4), "look": V(-3.8, 105.35, -123.2), "who": "LINH", "text": "Anh Phong!", "talk": linh, "b": phong, "dur": 5.0, "do": [
+			[0.0, linh, "act", "gasp", 0.8],
+			[0.0, phong, "walk", Vector2(-3.8, -123.4), 2.4, linh],
+			[0.7, linh, "walk", Vector2(-3.8, -122.94), 3.6, phong],
+			[2.7, linh, "hug", phong, 2.2]]},
+		s.say(phong, "PHONG", "Én. Em tới trễ năm năm đó.", 0.25, {"b": linh, "cam": "two", "do": [
+			[0.0, linh, "step", Vector2(-3.8, -122.7), 0.5],
+			[0.5, phong, "act", "reach", 2.0, linh]]}),
+		s.say(k, "KHẢI", "Mày nín thinh năm năm trời?", -0.35, {"b": tung, "dur": 4.6, "do": [
+			[0.0, k, "walk", Vector2(1.4, -121.6), 2.0, tung],
+			[2.8, k, "act", "open", 1.6]]}),
+		s.say(tung, "TÙNG BẠC", "Giữ được một mạng người, mất một thằng bạn. Tao tính là lỗ.", 0.3, {"b": k, "do": [
+			[0.0, tung, "aim", false],
+			[0.1, tung, "holster"],
+			[0.2, tung, "face", k],
+			[0.8, tung, "act", "sad", 2.2],
+			[3.3, tung, "act", "shrug", 1.4]]}),
+		s.say(quyen, "LÃ QUYỀN", "Sổ đen nằm trong tay tụi bây thì sao? Tiền của tao mua được cả đài truyền hình.", 0.15, {"b": k, "cam": "low", "do": [
+			[0.0, quyen, "act", "laugh", 1.7],
+			[0.2, quyen, "face", k],
+			[1.9, quyen, "act", "open", 2.2],
+			[4.3, quyen, "act", "back"]]}),
+		{"from": V(-3.0, 107.6, -106.5), "to": V(-0.6, 106.3, -114.2), "look": V(1.4, 105.4, -121.6), "who": "DẪN CHUYỆN", "text": "Quyển sổ đang ở trong tay Khải.", "dur": 4.5, "do": [
+			[0.0, k, "face", Vector2(-0.6, -114.2)],
+			[0.0, k, "prop", "R", "book"],
+			[0.3, k, "act", "show"]]},
 	])
 	var pick := await choice("Kết thúc là của bạn", "Sổ đen và tiền đều nằm trong tay Khải. Bạn chọn gì?", ["Phát sổ đen cho cả thành phố · Công lý", "Ôm tiền, đưa Phong đi trong đêm · Tự do", "Ngồi vào ghế của Lã Quyền · Quyền lực"])
 	s.ending = pick
@@ -470,27 +738,66 @@ func m7() -> void:
 	var a := s.place(k, 18.9, 291, 0)
 	var b := s.place(g.chars.linh, 21.2, 291, 0)
 	if pick == 0:
+		var boss2 := s.actor("quyen", 0, -99.0, 0.0)
+		var cops := [s.actor("sec", -0.85, -99.9, 0.0), s.actor("sec", 0.85, -99.9, 0.0)]
 		await cine([
-			{"time": 6.4, "from": V(20, 4.2, 272), "to": V(20, 2.6, 283), "look": V(20, 2, 330), "who": "DẪN CHUYỆN", "text": "Bảy giờ sáng, cả Vịnh Rồng mở điện thoại đọc cùng một quyển sổ.", "fade": true, "dur": 6.0},
-			{"from": V(60, 40, -40), "to": V(40, 70, -60), "look": V(0, 80, -124), "who": "DẪN CHUYỆN", "text": "Lã Quyền bị còng tay ngay sảnh tòa tháp của chính mình. Xóm Chài không mất một viên gạch.", "fade": true},
-			s.say(b, "LINH", "Giờ làm gì, tay lái?", -0.5, {"fade": true}),
-			s.say(a, "KHẢI", "Ăn hủ tiếu.", 0.5),
-			{"from": V(24, 3, 284), "to": V(44, 30, 230), "look": V(20, 1.6, 291), "look_to": V(0, 20, 80), "who": "DẪN CHUYỆN", "text": "KẾT THÚC: ÁNH SÁNG.", "dur": 6.0},
+			{"time": 6.4, "from": V(20, 4.2, 272), "to": V(20, 2.6, 283), "look": V(20, 2, 330), "who": "DẪN CHUYỆN", "text": "Bảy giờ sáng, cả Vịnh Rồng mở điện thoại đọc cùng một quyển sổ.", "fade": true, "dur": 6.0, "do": [
+				[0.0, a, "holster"],
+				[0.0, b, "holster"],
+				[0.0, a, "prop", "R", "phone"],
+				[0.0, b, "prop", "R", "phone"],
+				[0.0, a, "act", "look_phone"],
+				[0.3, b, "act", "look_phone"]]},
+			{"from": V(4.5, 2.1, -90.0), "to": V(3.0, 1.9, -90.8), "look": V(0, 1.1, -97.0), "look_to": V(0, 34, -112), "hold": 0.6, "who": "DẪN CHUYỆN", "text": "Lã Quyền bị còng tay ngay sảnh tòa tháp của chính mình. Xóm Chài không mất một viên gạch.", "fade": true, "dur": 6.5, "do": [
+				[0.0, boss2, "act", "cuffed"],
+				[0.0, boss2, "walk", Vector2(0, -95.2), 0.5],
+				[0.0, cops[0], "walk", Vector2(-0.75, -95.9), 0.5],
+				[0.0, cops[1], "walk", Vector2(0.75, -95.9), 0.5]]},
+			s.say(b, "LINH", "Giờ làm gì, tay lái?", -0.5, {"fade": true, "b": a, "do": [
+				[0.0, a, "prop", "R", ""],
+				[0.0, b, "prop", "R", ""],
+				[0.0, a, "act", ""],
+				[0.0, b, "act", ""],
+				[0.0, b, "walk", Vector2(19.9, 291), 0.8, a],
+				[1.4, b, "act", "hips"]]}),
+			s.say(a, "KHẢI", "Ăn hủ tiếu.", 0.5, {"b": b, "do": [
+				[0.0, a, "act", "shrug", 1.6],
+				[1.5, b, "nod", "shake"]]}),
+			{"from": V(24, 3, 284), "to": V(44, 30, 230), "look": V(20, 1.6, 291), "look_to": V(0, 20, 80), "who": "DẪN CHUYỆN", "text": "KẾT THÚC: ÁNH SÁNG.", "dur": 6.0, "do": [
+				[0.0, b, "act", ""],
+				[0.0, a, "walk", Vector2(18.9, 281.0), 1.1],
+				[0.2, b, "walk", Vector2(19.9, 281.4), 1.1]]},
 		])
 	elif pick == 1:
+		var phong2 := s.actor("phong", 20.3, 299.4, PI)
 		await cine([
-			{"time": 1.2, "from": V(28, 3, 283), "to": V(24, 2.4, 286), "look": V(20, 1.6, 291), "who": "LINH", "text": "Đừng nhìn lại.", "fade": true},
-			s.say(a, "KHẢI", "Cô đang nhìn lại kìa.", 0.5),
+			{"time": 1.2, "from": V(28, 3, 283), "to": V(24, 2.4, 286), "look": V(20, 1.6, 292), "who": "LINH", "text": "Đừng nhìn lại.", "fade": true, "talk": b, "dur": 4.8, "do": [
+				[0.0, a, "holster"],
+				[0.0, b, "holster"],
+				[0.0, a, "prop", "L", "bag"],
+				[0.0, b, "prop", "L", "bag"],
+				[0.0, phong2, "act", "wave"],
+				[0.3, a, "walk", Vector2(19.2, 296.2), 1.0],
+				[0.3, b, "walk", Vector2(21.0, 296.2), 1.0]]},
+			s.say(a, "KHẢI", "Cô đang nhìn lại kìa.", 0.5, {"b": b, "do": [
+				[0.0, phong2, "act", ""],
+				[0.0, b, "face", Vector2(20, 200)],
+				[0.5, a, "act", "point", 1.6, b]]}),
 			{"from": V(20, 8, 300), "to": V(20, 46, 370), "look": V(0, 30, 40), "who": "DẪN CHUYỆN", "text": "Ba người và ba trăm tỷ biến mất trước khi trời sáng. Hôm sau, Cô Sáu nhận được một thùng tiền không đề tên.", "dur": 7.0},
 			{"from": V(40, 112, -80), "to": V(26, 116, -96), "look": V(0, 105, -124), "who": "DẪN CHUYỆN", "text": "KẾT THÚC: CHUYẾN XE ĐÊM. Tòa tháp vẫn sáng đèn, nhưng trên đỉnh không còn ai.", "fade": true, "dur": 6.5},
 		])
 	else:
 		s.place(k, 0, -115, 0, R)
-		s.place(linh, 0.4, -105, 0)
+		s.place(linh, 0.4, -105, PI)
 		await cine([
-			s.say(linh, "LINH", "Anh vừa biến thành đúng thứ mình leo lên để hạ.", 0.4, {"time": 18.8, "fade": true}),
-			s.say(k, "KHẢI", "Phải có người giữ cái thành phố này.", 0.3),
-			{"from": V(8, 108, -98), "to": V(22, 120, -72), "look": V(0, 105.6, -116), "who": "DẪN CHUYỆN", "text": "Vịnh Rồng có ông chủ mới. Đèn vẫn sáng suốt đêm.", "dur": 6.0},
+			s.say(linh, "LINH", "Anh vừa biến thành đúng thứ mình leo lên để hạ.", 0.4, {"time": 18.8, "fade": true, "cam": "close", "do": [
+				[0.0, linh, "watch", V(0, 105.8, -115)],
+				[1.4, linh, "nod", "shake"]]}),
+			s.say(k, "KHẢI", "Phải có người giữ cái thành phố này.", 0.3, {"do": [
+				[0.0, k, "act", "back"]]}),
+			{"from": V(8, 108, -98), "to": V(22, 120, -72), "look": V(0, 105.6, -116), "who": "DẪN CHUYỆN", "text": "Vịnh Rồng có ông chủ mới. Đèn vẫn sáng suốt đêm.", "dur": 6.0, "do": [
+				[0.0, k, "walk", Vector2(0, -110.4), 0.7],
+				[0.5, linh, "walk", Vector2(3.5, -92), 1.0]]},
 			{"from": V(60, 50, 30), "to": V(90, 90, 90), "look": V(0, 60, -124), "who": "DẪN CHUYỆN", "text": "KẾT THÚC: NGAI RỒNG. Chỉ là không ai dám ngủ.", "fade": true, "dur": 6.5},
 		])
 	s.place(k, 20, 250, PI)
